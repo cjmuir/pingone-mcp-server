@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pingone-mcp-server
+  namespace: ping-devops-cjmuir
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: pingone-mcp-server
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: pingone-mcp-server
+    spec:
+      imagePullSecrets:
+        - name: dockerhub-creds
+      containers:
+        - name: pingone-mcp-server
+          image: cjmuir710/pingone-mcp-server:http-transport
+          ports:
+            - containerPort: 8080
+          env:
+            - name: PINGONE_MCP_ENVIRONMENT_ID
+              value: "5f4badd1-7d97-48e9-84aa-9f15d72ad84f"
+            - name: MCP_HTTP_PORT
+              value: "8080"
+            - name: MCP_DISABLE_READ_ONLY
+              value: "false"
+            - name: PINGONE_MCP_DEBUG
+              value: "false"
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          readinessProbe:
+            tcpSocket:
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 3
+          livenessProbe:
+            tcpSocket:
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 30
+            failureThreshold: 3
